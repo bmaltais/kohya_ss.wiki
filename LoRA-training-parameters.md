@@ -6,48 +6,6 @@ To understand the meaning of each setting in kohya_ss, it is necessary to know h
 
 We will also explain what the "model," which is the target of additional learning, is.
 
-## What is a "model"
-
-Stable Diffusion loads and uses modules called " models ". A model is, so to speak, a "brain", and its true identity is " weight information of a neural network ".
-
-A neural network is made up of many " neurons ", and the clusters of neurons form many layers of " layers ". Neurons in one layer are connected to neurons in another layer by lines, and the strength of the connection is " weight ". It is this "weight" that holds a huge amount of picture information.
-
-### LoRA adds a small neural net
-
-LoRA is a kind of "additional learning", but additional learning is to upgrade the neural network.
-
-An additional learning method called "DreamBooth" uses this method.
-
-With this method, if you want to publish the additional training data, you need to distribute the whole model that has been updated with additional training.
-
-Models are typically 2G to 5G bytes in size, making them difficult to distribute.
-
-In contrast, LoRA learning leaves the model alone and creates a new “small neural net ” for each position you want to learn. Additional training is done on this small neural net .
-
-When you want to distribute LoRA, you only need to distribute this small neural network , so the data size is small.
-
-### Structure of a small neural net
-
-LoRA's small neural net consists of three layers. The number of neurons in the "input layer" on the left and the "output layer" on the right is the same as the number of neurons in the "input layer" and "output layer" of the target neural network . The number of neurons in the middle layer (middle layer) is called the "rank number" (or the number of dimensions), and this number can be freely determined when learning.
-
-### LoRA Learning Target 1: U-Net
-
-U-Net is divided into "Down" (left half), "Mid" (bottom) and "Up" (right half).
-
-And it consists of 25 blocks in total: Down12 block, Mid1 block, and Up12 block. The neural net added here is simply called "UNet" in Kohya_ss.
-
-### RoLA Learning Object 2: Text Encoder
-
-This isn't the only time LoRA adds neural nets .
-
-The block called "Cross Attention" in the figure above receives text information from a module called "Text Encoder ". This "text encoder " has the role of converting the prompt, which is text data, into a string of numbers (vector).
-
-There is only one text encoder , which is shared by all Attention Blocks in U-Net. This text encoder is originally treated as a "finished product" within Stable Diffusion and is not subject to model learning, but it is also subject to additional learning by LoRA.
-
-The LoRA updated text encoder is used in all Attention blocks, so any neural nets added here will have a huge impact on the final image.
-
-The neural network added here is called "Text Encoder" in Kohya_ss.
-
 ## Basic training parameters
 ### LoRA type
 
